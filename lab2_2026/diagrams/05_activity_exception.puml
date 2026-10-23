@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #475569
+skinparam RoundCorner 8
+title Исключительная ситуация: Moodle недоступен
+|Координатор|
+start
+:Запросить обновление задания;
+|StudyTask|
+:Вызвать адаптер (общий тайм-аут 8 с);
+if (Ответ получен?) then (да)
+ :Атомарно обновить копию задания;
+ :Показать успешную синхронизацию;
+else (нет)
+ :Не менять исходную копию и локальные задачи;
+ :Вернуть 503 MOODLE_UNAVAILABLE;
+ :Показать ошибку и время последнего успеха;
+ |Координатор|
+ if (Повторить?) then (да)
+  :Нажать «Повторить»;
+  |StudyTask|
+  :Повторно выполнить сценарий обновления;
+ else (нет)
+  |Команда|
+  :Продолжить работу с локальными задачами;
+ endif
+endif
+stop
+@enduml

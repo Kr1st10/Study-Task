@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #475569
+skinparam RoundCorner 8
+left to right direction
+title StudyTask: состав системы (линии обозначают включение)
+rectangle "StudyTask" as root
+rectangle "Веб-интерфейс" as ui
+rectangle "Прикладной сервер" as api
+rectangle "Хранение" as data
+rectangle "Курсы и обзор преподавателя" as u1
+rectangle "Требования, доска, результаты" as u2
+rectangle "Настройки администратора" as u3
+rectangle "Доступ и роли" as a1
+rectangle "Проекты и задачи" as a2
+rectangle "Сводка готовности" as a3
+rectangle "Адаптер Moodle" as a4
+rectangle "PostgreSQL" as d1
+rectangle "Секреты окружения" as d2
+root -- ui
+root -- api
+root -- data
+ui -- u1
+ui -- u2
+ui -- u3
+api -- a1
+api -- a2
+api -- a3
+api -- a4
+data -- d1
+data -- d2
+note bottom of root
+Moodle — внешняя система, не часть дерева.
+Линии без стрелок: состав, а не обмен данными.
+end note
+@enduml
