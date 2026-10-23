@@ -41,3 +41,5 @@ python3 -m http.server 8765 --bind 127.0.0.1
 Markdown — редактируемый источник документов, HTML — готовая версия просмотра. Для пересборки HTML установить `tools/requirements-docs.txt` в отдельное Python-окружение и выполнить `python tools/build-docs.py`.
 
 Для пересборки SVG используется PlantUML 1.2026.2 и Java, без Graphviz (layout smetana): `java -jar /path/to/plantuml.jar -tsvg diagrams/*.puml`. Изменённые картинки проверить визуально. Для открытия готового комплекта эти инструменты не нужны.
+
+После пересборки диаграмм выполнить `python3 tools/fix-svg-canvas.py`: это расширяет холст use case и устраняет обрезку верхней границы в рендере smetana. Геометрия диаграммы сохраняется.
