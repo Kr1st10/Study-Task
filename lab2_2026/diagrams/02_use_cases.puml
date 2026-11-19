@@ -15,8 +15,9 @@ actor "Moodle" as moodle
 coordinator --|> student
 rectangle StudyTask {
  usecase "Войти из Moodle" as login
- usecase "Получить / обновить задание" as sync
+ usecase "Обновить задание из Moodle" as sync
  usecase "Создать проект команды" as create
+ usecase "Пригласить участника" as invite
  usecase "Присоединиться по приглашению" as join
  usecase "Выделить требования" as req
  usecase "Вести задачи и результаты" as tasks
@@ -33,12 +34,13 @@ student -- tasks
 student -- summary
 coordinator -- sync
 coordinator -- create
+coordinator -- invite
 teacher -- overview
 teacher -- summary
 teacher -- sync
 admin -- setup
-moodle -- login
-moodle -- sync
+login -right- moodle
+sync -right- moodle
 legend bottom
 Преподаватель читает проекты своих курсов.
 Оценивание и сдача остаются в Moodle.

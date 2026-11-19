@@ -81,6 +81,11 @@ entity Requirement {
  {field} code : varchar(20)
  {field} text : text
 }
+entity TaskStatus {
+ {field} code : varchar(16) PK
+ {field} label : varchar(50)
+ {field} sort_order : smallint UNIQUE
+}
 entity Task {
  {field} id : uuid PK
  {field} project_id : uuid FK
@@ -88,7 +93,7 @@ entity Task {
  {field} assignee_id : uuid FK NULL
  {field} title : varchar(200)
  {field} description : text
- {field} status : varchar(16)
+ {field} status : varchar(16) FK
  {field} due_at : timestamptz NULL
  {field} version : integer
 }
@@ -132,6 +137,7 @@ Assignment ||--o{ Project
 Team ||--o{ Project
 Project ||--o{ Requirement
 Project ||--o{ Task
+TaskStatus ||--o{ Task
 Task |o--o{ Task : parent
 User |o--o{ Task : assignee
 Requirement ||--o{ RequirementTask

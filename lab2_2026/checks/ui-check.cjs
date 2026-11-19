@@ -27,6 +27,7 @@ await page.screenshot({path:root+'/checks/01_teacher.png',fullPage:true});
 await check('Преподаватель: задача доступна в режиме чтения',async()=>{
  await tab('Доска');await page.getByRole('button',{name:/T-17/}).click();
  assert(await page.locator('#task-title').isDisabled());await visible('Режим просмотра преподавателя');
+ assert(await page.getByRole('checkbox',{name:/R-02/}).isDisabled());
  await page.getByRole('button',{name:'Закрыть',exact:true}).click();
 });
 await check('Координатор: форма создания проекта открывает существующий проект',async()=>{
@@ -53,19 +54,50 @@ await check('Координатор: доска, фильтр по участн�
  await page.getByRole('button',{name:'Вернуться в проект',exact:true}).click();
 });
 await page.screenshot({path:root+'/checks/02_board.png',fullPage:true});
+await check('FR-11: привязка и отвязка отражаются в задаче, требованиях и сводке',async()=>{
+ await page.getByRole('button',{name:/T-17/}).click();
+ const link = page.getByRole('checkbox',{name:/R-04/});
+ const save = page.getByRole('button',{name:'Показать результат сохранения',exact:true});
+ const back = page.getByRole('button',{name:'Вернуться в проект',exact:true});
+ const r04 = page.locator('[data-requirement="R-04"]');
+ await link.check();
+ await save.click();await back.click();
+ assert.match(await page.getByRole('button',{name:/T-17/}).innerText(),/R-02, R-04/);
+ await tab('Готовность');
+ assert.match(await r04.innerText(),/T-17/);
+ assert.equal(await r04.locator('.pill').innerText(),'В работе');
+ assert.equal(await page.locator('.stat').filter({hasText:'Без задач'}).locator('strong').innerText(),'0');
+ await r04.getByRole('button',{name:'Подробнее →'}).click();
+ await page.getByRole('dialog').getByText('T-17 · Описать API',{exact:true}).waitFor();
+ await page.getByRole('dialog').getByRole('button',{name:'Закрыть',exact:true}).click();
+ await tab('Доска');
+ await page.getByRole('button',{name:/T-17/}).click();
+ assert(await link.isChecked());
+ await link.uncheck();
+ await save.click();await back.click();
+ assert.doesNotMatch(await page.getByRole('button',{name:/T-17/}).innerText(),/R-04/);
+ await tab('Готовность');
+ assert.equal(await r04.locator('.pill').innerText(),'Без задач');
+ assert.equal(await page.locator('.stat').filter({hasText:'Без задач'}).locator('strong').innerText(),'1');
+});
 await check('Изменение задания: предупреждение и подтверждение сверки',async()=>{
  await page.getByRole('button',{name:'Обновить из Moodle',exact:true}).click();
  await visible('Задание изменилось.');
+ assert.match(await page.locator('.source p').innerText(),/описать сценарий отказа Moodle/);
+ assert.match(await page.locator('.source .hint').innerText(),/02\.11\.2026.*08:35/);
  await page.getByRole('button',{name:'Подтвердить сверку редакции',exact:true}).click();
  assert.equal(await page.locator('.notice').count(),0);
  assert((await page.locator('.source').innerText()).includes('02.11.2026'));
 });
-await check('Отказ Moodle: продолжение работы и повтор',async()=>{
+await check('Отказ Moodle: продолжение работы и повтор сохраняют редакцию задания',async()=>{
  await page.getByRole('button',{name:'Показать отказ Moodle',exact:true}).click();await visible('Moodle недоступен');
+ assert.match(await page.locator('.source p').innerText(),/08:35/);
  await page.getByRole('button',{name:'Продолжить работу',exact:true}).click();
  assert.equal(await page.getByRole('tab',{name:'Доска',exact:true}).getAttribute('aria-selected'),'true');
  await page.getByRole('button',{name:'Показать отказ Moodle',exact:true}).click();
  await page.getByRole('button',{name:'Повторить',exact:true}).click();await page.getByRole('heading',{name:'Семестровый проект',exact:true}).waitFor();
+ assert.match(await page.locator('.source .hint').innerText(),/02\.11\.2026.*Редакция 2.*08:40/);
+ assert.equal(await page.locator('.notice').count(),0);
 });
 await check('Студент: только своя команда, форма приглашения, настройки закрыты в UI',async()=>{
  await page.locator('#role').selectOption('Студент');

@@ -2,7 +2,7 @@
 
 ## Общие правила
 
-Основание: FR-01–FR-19, NFR-01–NFR-03 и FR-V01–FR-V03. HTTPS; `/api/v1`; JSON UTF-8. Идентификаторы — UUID-строки, даты — ISO 8601 UTC или null. Для коротких списков `items`, `next_cursor`; лимит по умолчанию 50, максимум 100. Сессия в HttpOnly Secure cookie, SameSite=Lax после завершения LTI. Изменяющие запросы требуют CSRF-токен; LTI callback отдельно проверяется через одноразовые state/nonce. UI и API на одном origin. Смена роли в запросе не разрешена.
+Основание: FR-01–FR-19, NFR-01–NFR-03 и FR-V01–FR-V03. StudyTask использует HTTPS, префикс `/api/v1` и JSON UTF-8. Внутренние идентификаторы передаются строками UUID, идентификаторы Moodle — целыми числами. Даты передаются в ISO 8601 UTC или null. Для пагинируемых списков используются `items` и `next_cursor`. Лимит по умолчанию 50, максимум 100. Сессия хранится в HttpOnly Secure cookie с SameSite=Lax после завершения LTI. Для изменяющих запросов нужен CSRF-токен. LTI callback отдельно проверяется через одноразовые state и nonce. UI и API работают на одном origin. Роль определяется по установленной сессии и членству.
 
 Для каждого обращения сервер выводит вуз из проверенной сессии, а не из доверенного поля тела запроса, затем проверяет курс и команду. На чужой объект возвращает 404, не раскрывая существование. 401 — сессии нет, 403 — действие недоступно роли над видимым объектом. Секреты и id_token не попадают в журналы.
 
@@ -13,12 +13,12 @@
 | GET /me | — | 200: user, courseRoles, adminConnectionIds | Любая подтверждённая сессия |
 | GET /courses | cursor?, limit? | 200: items CourseDto | Курсы пользователя; admin не получает их автоматически |
 | GET /courses/{id}/projects | cursor?, limit? | 200: items ProjectSummaryDto | Преподаватель курса; студент получает только свои команды |
-| GET /courses/{id}/assignments | cursor?, limit? | 200: items AssignmentDto | Пользователь курса |
+| GET /courses/{id}/assignments | cursor?, limit? | 200: items AssignmentChoiceDto; отказ Moodle 503 | Пользователь курса |
 | GET /courses/{id}/teams | cursor?, limit? | 200: items TeamDto | Преподаватель — все; студент — свои |
-| POST /projects | assignmentId, teamId | 201 ProjectDto; существующий 200 | Координатор этой команды |
+| POST /projects | moodleAssignmentId: integer, teamId: UUID | 201 ProjectDto, существующий 200, отказ при первом импорте 503 | Координатор этой команды |
 | POST /teams/{id}/invitations | expiresAt | 201: id, token (однократно), expiresAt | Координатор |
 | POST /invitations/accept | token | 200 TeamMemberDto | Студент соответствующего курса |
-| POST /assignments/{id}/sync | — | 200 AssignmentDto, changed | Преподаватель курса или координатор команды с проектом по этому заданию |
+| POST /assignments/{id}/sync | — | 200: assignment (AssignmentDto), changed (boolean); отказ 503 | Преподаватель курса или координатор команды с проектом по этому заданию |
 | POST /projects/{id}/review | revision: integer | 200 ProjectDto; устаревшая revision → 409 | Координатор проекта |
 | GET /projects/{id} | — | 200 ProjectDto | Команда или преподаватель курса |
 | GET /projects/{id}/requirements | cursor?, limit? | 200: items RequirementDto | Чтение проекта |
@@ -40,9 +40,15 @@
 
 Регистрация первого подключения и AdminGrant — операция администратора развёртывания вне пользовательского API MVP. Методы управления составом курса и командами берут данные из заранее проверенного контекста/настроек; массовое управление вузами не входит в прототип.
 
+### Первичное получение задания
+
+`GET /courses/{id}/assignments` получает разрешённые задания проверенного курса для выбора в форме. При `POST /projects` сервер проверяет роль координатора и определяет курс по `teamId`. Он связывает `moodleAssignmentId` с этим курсом и использует существующую копию либо запрашивает задание через адаптер. При первом импорте копия Assignment и проект фиксируются в одной транзакции. Повторное создание возвращает существующий ProjectDto. После создания проекта `POST /assignments/{id}/sync` обновляет копию по её внутреннему UUID.
+
 ## DTO и примеры
 
-CourseDto: `{id, title}`. TeamDto: `{id, courseId, name}`. ProjectDto: `{id, assignmentId, teamId, reviewedRevision, version}`. RequirementDto: `{id, projectId, code, text, taskIds}`. TaskDto: `{id, projectId, title, description, assigneeId, dueAt, parentId, status, version, requirementIds, evidence}`. CommentDto: `{id, taskId, authorId, body, createdAt}`. AssignmentDto: `{id, courseId, title, description, dueAt, sourceUrl, revision, lastSyncedAt}`. ProjectSummaryDto: `{project, teamName, assignmentTitle, counts, needsReview}`. Все ID — UUID; presentation code «T-17» не используется в качестве FK.
+CourseDto: `{id, title}`. TeamDto: `{id, courseId, name}`. TeamMemberDto: `{teamId, userId, role}`. ProjectDto: `{id, assignmentId, teamId, reviewedRevision, version}`. RequirementDto: `{id, projectId, code, text, taskIds}`. TaskDto: `{id, projectId, title, description, assigneeId, dueAt, parentId, status, version, requirementIds, evidence}`. EvidenceDto: `{id, taskId, authorId, url, createdAt}`. CommentDto: `{id, taskId, authorId, body, createdAt}`.
+
+AssignmentChoiceDto: `{moodleAssignmentId, title, dueAt}`. AssignmentDto: `{id, courseId, title, description, dueAt, sourceUrl, revision, lastSyncedAt}`. ProjectSummaryDto: `{project, teamName, assignmentTitle, counts, needsReview}`. ConnectionPublicDto: `{id, baseUrl, issuer, clientId, deploymentId, jwksUrl, authUrl, status}`. Внутренние связи работают по UUID. Код «T-17» используется как подпись в интерфейсе. Коды `todo`, `doing` и `done` ссылаются на справочник TaskStatus.
 
 PATCH `/api/v1/tasks/70000000-0000-4000-8000-000000000017`:
 
@@ -78,12 +84,23 @@ GET readiness возвращает:
 
 `GET|POST /lti/login`: получает iss, login_hint, target_link_uri, lti_message_hint?; выбирает зарегистрированную конфигурацию, создаёт одноразовые state/nonce и перенаправляет в разрешённый authorization endpoint. `POST /lti/launch`: form-urlencoded `{id_token,state}`; проверяет state, подпись JWT по доверенному JWKS, iss, aud/azp, exp/iat, nonce, message_type, version, deployment_id, target_link_uri. Неподтверждённые issuer и URL отклоняются. Начало login не является выдачей доступа. Для межсайтового POST одноразовое состояние хранится сервером с безопасным механизмом корреляции; обычную SameSite=Lax cookie нельзя считать гарантированно переданной в callback.
 
-После проверки LTI subject связывается с User, context — с Course, роль — с CourseMember. Преподавательская роль относится только к этому курсу. Resource link внешнего инструмента не считается ID Assignment; отдельное настроенное сопоставление проверяется в том же курсе. Успех → создание сессии и 303 в интерфейс, отказ → 401/403 без сессии.
+После проверки LTI subject связывается с User, context — с Course, роль — с CourseMember. Роль преподавателя действует в рамках этого курса. StudyTask использует сопоставленный Moodle Course ID для получения списка заданий. Конкретное задание выбирается из списка и проверяется в этом же курсе. Успех запуска ведёт к созданию сессии и 303 в интерфейс, отказ — к 401/403.
 
-Планируемые сигнатуры Python:
+### Методы внешнего API Moodle
+
+| Метод | Назначение | Вход | Что используется из ответа |
+| --- | --- | --- | --- |
+| `mod_assign_get_assignments` | Список заданий курса, первичный импорт и обновление выбранного Assignment | `courseids` с одним ID курса Moodle | `courses[].assignments[]`: `id`, `name`, `intro`, `duedate`, `cmid`. Для импорта или обновления выбирается запись по `id`. |
+
+Метод указан как кандидат по [контракту Moodle 5.0](https://github.com/moodle/moodle/blob/MOODLE_500_STABLE/mod/assign/externallib.php). Администратор вуза подтверждает его наличие, доступ к нужному курсу и разрешённый набор полей на конкретной установке. Если Moodle вернул отказ или отсутствуют обязательные поля, операция сообщает об ошибке. Для URL задания адаптер использует адрес установки Moodle и идентификатор модуля курса `cmid`.
+
+### Сигнатуры внутренних интерфейсов
 
 ```python
 class MoodleGateway:
+    async def list_assignments(self, connection_id: UUID,
+                               course_id: int) -> list[AssignmentChoiceDto]: ...
+
     async def fetch_assignment(self, connection_id: UUID,
                                course_id: int, assignment_id: int) -> AssignmentSnapshot: ...
 
@@ -98,6 +115,6 @@ class ReadinessService:
     async def get(self, scope: ProjectScope) -> ReadinessDto: ...
 ```
 
-AssignmentSnapshot содержит externalCourseId, externalAssignmentId, title, description, dueAt, sourceUrl. Адаптер использует только разрешённый администратором набор функций Moodle Web Services, проверенный на его установке. Конкретная функция не объявляется универсально доступной. Сервисный токен не заменяет авторизацию пользователя: перед внешним вызовом проверяются его права курса. Срок 0/отсутствие срока Moodle преобразуется в null; даты нормализуются в UTC.
+AssignmentSnapshot содержит externalCourseId, externalAssignmentId, title, description, dueAt и sourceUrl. Перед внешним вызовом сервер проверяет права пользователя на курс. Срок 0 или отсутствие срока Moodle преобразуется в null, даты нормализуются в UTC. Успешное обновление меняет время синхронизации. Номер редакции повышается при изменении описания или срока. При отказе последняя успешная копия и её время сохраняются.
 
 Конфигурация разрешает только заранее проверенные HTTPS-хосты; нельзя передавать произвольный URL в fetch_assignment. Общий бюджет внешнего запроса 8 секунд, автоматических повторов нет; ошибки сети и прав переводятся в контролируемый ответ без частичной перезаписи. Внутренние задачи продолжают работать с PostgreSQL.
