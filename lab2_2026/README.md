@@ -36,7 +36,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Markdown — редактируемый источник документов, HTML — готовая версия просмотра. Для пересборки HTML установить `tools/requirements-docs.txt` в отдельное Python-окружение и выполнить `python tools/build-docs.py`.
 
-Структурная схема, диаграммы активности и обе ER-диаграммы пересобираются через PlantUML 1.2026.2 и Java. Диаграмма вариантов использования берёт акторов, прецеденты и связи из `diagrams/02_use_cases.puml`, а их расположение задано в `tools/render-use-cases.py`.
+Структурная схема, дерево компонентов, диаграммы активности и обе ER-диаграммы пересобираются через PlantUML 1.2026.2 и Java. Диаграмма вариантов использования берёт акторов, прецеденты и связи из `diagrams/02_use_cases.puml`, а их расположение задано в `tools/render-use-cases.py`.
 
 ```sh
 java -jar /path/to/plantuml.jar -tsvg diagrams/0[13456]_*.puml
