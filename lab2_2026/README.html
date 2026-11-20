@@ -28,5 +28,8 @@
 <p>Прототип использует учебные данные. Связи, счётчики и состояние обновления Moodle меняются в открытой вкладке и сбрасываются после перезагрузки. Остальные формы показывают демонстрационный результат. Сервер и подключение Moodle описаны в архитектуре и API как проектные.</p>
 <h2>Редактирование материалов</h2>
 <p>Markdown — редактируемый источник документов, HTML — готовая версия просмотра. Для пересборки HTML установить <code>tools/requirements-docs.txt</code> в отдельное Python-окружение и выполнить <code>python tools/build-docs.py</code>.</p>
-<p>Для пересборки SVG используется PlantUML 1.2026.2 и Java, без Graphviz (layout smetana): <code>java -jar /path/to/plantuml.jar -tsvg diagrams/*.puml</code>. Изменённые картинки проверить визуально. Для открытия готового комплекта эти инструменты не нужны.</p>
-<p>Если после пересборки верхняя граница use case обрезана, выполнить <code>python3 tools/fix-svg-canvas.py</code> и повторно открыть SVG.</p></body></html>
+<p>Пять диаграмм пересобираются через PlantUML 1.2026.2 и Java. Диаграмма вариантов использования берёт акторов, прецеденты и связи из <code>diagrams/02_use_cases.puml</code>, а их расположение задано в <code>tools/render-use-cases.py</code>.</p>
+<pre><code class="language-sh">java -jar /path/to/plantuml.jar -tsvg diagrams/0[13456]_*.puml
+python3 tools/render-use-cases.py
+</code></pre>
+<p>Готовые SVG открываются в браузере. После пересборки проверьте, как читаются подписи и связи.</p></body></html>
