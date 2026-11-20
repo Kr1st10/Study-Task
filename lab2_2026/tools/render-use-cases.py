@@ -11,7 +11,7 @@ ACTOR_POSITIONS = {
     "coordinator": (93, 218),
     "teacher": (93, 399),
     "student": (93, 575),
-    "moodle": (566, 55),
+    "moodle": (566, 45),
     "admin": (1002, 451),
 }
 
@@ -31,8 +31,8 @@ CASE_POSITIONS = {
 
 # Waypoints keep shared links clear of the nearby ellipses.
 ROUTES = {
-    ("moodle", "login"): [(664, 55)],
-    ("moodle", "sync"): [(510, 55), (510, 307)],
+    ("moodle", "login"): [(664, 45)],
+    ("moodle", "sync"): [(510, 45), (510, 307)],
     ("teacher", "sync"): [(178, 330)],
     ("student", "tasks"): [(177, 679)],
 }
@@ -94,14 +94,14 @@ def render(names, connections, note):
     })
 
     ET.SubElement(svg, "rect", {
-        "x": "175", "y": "130", "width": "717", "height": "600", "rx": "7",
+        "x": "175", "y": "120", "width": "717", "height": "610", "rx": "7",
         "fill": "#fff", "stroke": "#253041", "stroke-width": "1.7",
     })
     labels = {
         "font-family": "Arial, sans-serif", "fill": "#151b26",
         "text-anchor": "middle", "font-size": "21",
     }
-    text(svg, 586, 154, "StudyTask", **{**labels, "font-weight": "700"})
+    text(svg, 188, 142, "StudyTask", **{**labels, "font-weight": "700", "text-anchor": "start"})
 
     for actor, target, inherits in connections:
         points = INHERITANCE if inherits else line_points(actor, target)

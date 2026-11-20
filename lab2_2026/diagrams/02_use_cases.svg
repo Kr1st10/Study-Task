@@ -6,8 +6,8 @@
       <path d="M1 1 L15 7.5 L1 14 Z" fill="#fff" stroke="#475569" stroke-width="1.55" stroke-linejoin="round" />
     </marker>
   </defs>
-  <rect x="175" y="130" width="717" height="600" rx="7" fill="#fff" stroke="#253041" stroke-width="1.7" />
-  <text x="586" y="154" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21" font-weight="700">StudyTask</text>
+  <rect x="175" y="120" width="717" height="610" rx="7" fill="#fff" stroke="#253041" stroke-width="1.7" />
+  <text x="188" y="142" font-family="Arial, sans-serif" fill="#151b26" text-anchor="start" font-size="21" font-weight="700">StudyTask</text>
   <polyline points="76,218 11,218 11,575 76,575" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="coordinator" data-to="student" marker-end="url(#generalization)" />
   <polyline points="110,575 585.83,436.72" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="student" data-to="login" />
   <polyline points="110,399 553.49,411.01" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="teacher" data-to="login" />
@@ -23,8 +23,8 @@
   <polyline points="110,399 241.37,427.44" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="teacher" data-to="summary" />
   <polyline points="110,399 178,330 221.15,323.91" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="teacher" data-to="sync" />
   <polyline points="985,451 813.81,499.53" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="admin" data-to="setup" />
-  <polyline points="583,55 664,55 664.0,382.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="login" />
-  <polyline points="549,55 510,55 510,307 484.0,307.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="sync" />
+  <polyline points="583,45 664,45 664.0,382.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="login" />
+  <polyline points="549,45 510,45 510,307 484.0,307.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="sync" />
   <g id="create">
     <ellipse cx="341" cy="175" rx="144" ry="29" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
     <text x="341" y="182" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Создать проект команды</text>
@@ -84,7 +84,7 @@
     <path d="M0 -15 V24 M-17 0 H17 M0 24 L-13 42 M0 24 L13 42" fill="none" stroke="#253041" stroke-width="1.6" stroke-linecap="round" />
     <text x="0" y="65" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="20">Студент</text>
   </g>
-  <g id="moodle" transform="translate(566 55)">
+  <g id="moodle" transform="translate(566 45)">
     <circle cx="0" cy="-25" r="10" fill="#fff" stroke="#253041" />
     <path d="M0 -15 V24 M-17 0 H17 M0 24 L-13 42 M0 24 L13 42" fill="none" stroke="#253041" stroke-width="1.6" stroke-linecap="round" />
     <text x="0" y="65" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="20">Moodle</text>
