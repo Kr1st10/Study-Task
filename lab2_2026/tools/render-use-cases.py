@@ -11,7 +11,6 @@ ACTOR_POSITIONS = {
     "coordinator": (93, 218),
     "teacher": (93, 399),
     "student": (93, 575),
-    "moodle": (566, 45),
     "admin": (1002, 451),
 }
 
@@ -31,8 +30,6 @@ CASE_POSITIONS = {
 
 # Waypoints keep shared links clear of the nearby ellipses.
 ROUTES = {
-    ("moodle", "login"): [(664, 45)],
-    ("moodle", "sync"): [(510, 45), (510, 307)],
     ("teacher", "sync"): [(178, 330)],
     ("student", "tasks"): [(177, 679)],
 }
@@ -61,7 +58,7 @@ def read_model(filename):
 
 def line_points(actor, use_case):
     x, y = ACTOR_POSITIONS[actor]
-    arm = -17 if actor == "admin" or (actor == "moodle" and use_case == "sync") else 17
+    arm = -17 if actor == "admin" else 17
     points = [(x + arm, y), *ROUTES.get((actor, use_case), ())]
     cx, cy, rx, ry, _ = CASE_POSITIONS[use_case]
     dx, dy = points[-1][0] - cx, points[-1][1] - cy
@@ -77,11 +74,11 @@ def text(parent, x, y, value, **attrs):
 
 def render(names, connections, note):
     svg = ET.Element("svg", {
-        "xmlns": "http://www.w3.org/2000/svg", "width": "1112", "height": "775",
-        "viewBox": "0 0 1112 775", "role": "img", "aria-labelledby": "title",
+        "xmlns": "http://www.w3.org/2000/svg", "width": "1112", "height": "671",
+        "viewBox": "0 100 1112 671", "role": "img", "aria-labelledby": "title",
     })
     ET.SubElement(svg, "title", id="title").text = "Диаграмма вариантов использования StudyTask"
-    ET.SubElement(svg, "rect", width="1112", height="775", fill="#fff")
+    ET.SubElement(svg, "rect", y="100", width="1112", height="671", fill="#fff")
 
     defs = ET.SubElement(svg, "defs")
     marker = ET.SubElement(defs, "marker", {

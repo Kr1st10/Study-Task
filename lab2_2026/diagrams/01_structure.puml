@@ -25,12 +25,6 @@ rectangle "StudyTask" {
     a2 -[hidden]down- a3
     a3 -[hidden]down- a4
   }
-  package "Хранение" as data {
-    database "PostgreSQL" as d1
-    component "Секреты серверного\nокружения" as d2
-    d1 -[hidden]down- d2
-  }
 }
-data -[hidden]right- api
 api -[hidden]right- ui
 @enduml

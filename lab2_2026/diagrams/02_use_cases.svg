@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="775" viewBox="0 0 1112 775" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="671" viewBox="0 100 1112 671" role="img" aria-labelledby="title">
   <title id="title">Диаграмма вариантов использования StudyTask</title>
-  <rect width="1112" height="775" fill="#fff" />
+  <rect y="100" width="1112" height="671" fill="#fff" />
   <defs>
     <marker id="generalization" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="15" refX="15" refY="7.5" orient="auto">
       <path d="M1 1 L15 7.5 L1 14 Z" fill="#fff" stroke="#475569" stroke-width="1.55" stroke-linejoin="round" />
@@ -23,8 +23,6 @@
   <polyline points="110,399 241.37,427.44" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="teacher" data-to="summary" />
   <polyline points="110,399 178,330 221.15,323.91" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="teacher" data-to="sync" />
   <polyline points="985,451 813.81,499.53" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="admin" data-to="setup" />
-  <polyline points="583,45 664,45 664.0,382.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="login" />
-  <polyline points="549,45 510,45 510,307 484.0,307.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" data-from="moodle" data-to="sync" />
   <g id="create">
     <ellipse cx="341" cy="175" rx="144" ry="29" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
     <text x="341" y="182" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Создать проект команды</text>
@@ -35,8 +33,8 @@
   </g>
   <g id="sync">
     <ellipse cx="341" cy="307" rx="143" ry="31" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
-    <text x="341" y="303" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Обновить задание</text>
-    <text x="341" y="325" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">из Moodle</text>
+    <text x="341" y="303" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Обновить исходное</text>
+    <text x="341" y="325" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">задание</text>
   </g>
   <g id="overview">
     <ellipse cx="341" cy="371" rx="141" ry="29" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
@@ -63,7 +61,7 @@
   </g>
   <g id="login">
     <ellipse cx="664" cy="414" rx="111" ry="32" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
-    <text x="664" y="421" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Войти из Moodle</text>
+    <text x="664" y="421" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="21">Войти в StudyTask</text>
   </g>
   <g id="setup">
     <ellipse cx="731" cy="523" rx="133" ry="30" fill="#f4f5f7" stroke="#475569" stroke-width="1.25" />
@@ -84,16 +82,10 @@
     <path d="M0 -15 V24 M-17 0 H17 M0 24 L-13 42 M0 24 L13 42" fill="none" stroke="#253041" stroke-width="1.6" stroke-linecap="round" />
     <text x="0" y="65" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="20">Студент</text>
   </g>
-  <g id="moodle" transform="translate(566 45)">
-    <circle cx="0" cy="-25" r="10" fill="#fff" stroke="#253041" />
-    <path d="M0 -15 V24 M-17 0 H17 M0 24 L-13 42 M0 24 L13 42" fill="none" stroke="#253041" stroke-width="1.6" stroke-linecap="round" />
-    <text x="0" y="65" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="20">Moodle</text>
-  </g>
   <g id="admin" transform="translate(1002 451)">
     <circle cx="0" cy="-25" r="10" fill="#fff" stroke="#253041" />
     <path d="M0 -15 V24 M-17 0 H17 M0 24 L-13 42 M0 24 L13 42" fill="none" stroke="#253041" stroke-width="1.6" stroke-linecap="round" />
     <text x="0" y="65" font-family="Arial, sans-serif" fill="#151b26" text-anchor="middle" font-size="20">Администратор вуза</text>
   </g>
   <text x="168" y="750" font-family="Arial, sans-serif" fill="#151b26" text-anchor="start" font-size="15">Преподаватель читает проекты своих курсов.</text>
-  <text x="168" y="768" font-family="Arial, sans-serif" fill="#151b26" text-anchor="start" font-size="15">Оценивание и сдача остаются в Moodle.</text>
 </svg>

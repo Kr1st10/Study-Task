@@ -49,7 +49,7 @@ await check('Координатор: доска, фильтр по участн�
  await page.locator('#mine').check();assert.equal(await page.locator('.task').count(),2);
  await page.getByRole('button',{name:/T-17/}).click();
  await page.locator('#status').selectOption({label:'Готово'});
- await page.locator('#evidence').fill('https://example.edu/demo/result');
+ await page.locator('#result-url').fill('https://example.edu/demo/result');
  await page.getByRole('button',{name:'Показать результат сохранения',exact:true}).click();await visible('Изменения готовы');
  await page.getByRole('button',{name:'Вернуться в проект',exact:true}).click();
 });

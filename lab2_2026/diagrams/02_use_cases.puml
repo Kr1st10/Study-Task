@@ -11,11 +11,10 @@ actor "Студент" as student
 actor "Координатор" as coordinator
 actor "Преподаватель" as teacher
 actor "Администратор вуза" as admin
-actor "Moodle" as moodle
 coordinator --|> student
 rectangle StudyTask {
- usecase "Войти из Moodle" as login
- usecase "Обновить задание из Moodle" as sync
+ usecase "Войти в StudyTask" as login
+ usecase "Обновить исходное задание" as sync
  usecase "Создать проект команды" as create
  usecase "Пригласить участника" as invite
  usecase "Присоединиться по приглашению" as join
@@ -39,10 +38,7 @@ teacher -- overview
 teacher -- summary
 teacher -- sync
 admin -- setup
-login -right- moodle
-sync -right- moodle
 legend bottom
 Преподаватель читает проекты своих курсов.
-Оценивание и сдача остаются в Moodle.
 endlegend
 @enduml

@@ -101,7 +101,7 @@ entity RequirementTask {
  {field} requirement_id : uuid PK FK
  {field} task_id : uuid PK FK
 }
-entity Evidence {
+entity TaskResultLink {
  {field} id : uuid PK
  {field} task_id : uuid FK
  {field} author_id : uuid FK
@@ -142,8 +142,8 @@ Task |o--o{ Task : parent
 User |o--o{ Task : assignee
 Requirement ||--o{ RequirementTask
 Task ||--o{ RequirementTask
-Task ||--o{ Evidence
-User ||--o{ Evidence
+Task ||--o{ TaskResultLink
+User ||--o{ TaskResultLink
 Task ||--o{ Comment
 User ||--o{ Comment
 Team ||--o{ Invitation

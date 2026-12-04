@@ -8,6 +8,8 @@
 
 ## Основные endpoint-ы
 
+Запрос `POST /tasks/{id}/result-links` прикрепляет ссылку на результат задачи. `TaskResultLinkDto` содержит адрес ссылки и идентификатор задачи `taskId`.
+
 | Метод и путь | Вход | Успех | Кто |
 | --- | --- | --- | --- |
 | GET /me | — | 200: user, courseRoles, adminConnectionIds | Любая подтверждённая сессия |
@@ -29,8 +31,8 @@
 | PATCH /tasks/{id} | version, title?, description?, status?, assigneeId?, dueAt? | 200 TaskDto; конфликт 409 | Команда |
 | PUT /requirements/{rid}/tasks/{tid} | — | 204, повтор также 204 | Команда общего проекта |
 | DELETE /requirements/{rid}/tasks/{tid} | — | 204 | Команда общего проекта |
-| POST /tasks/{id}/evidence | url: HTTP(S) до 2000 символов | 201 EvidenceDto | Команда |
-| DELETE /evidence/{id} | — | 204 | Команда |
+| POST /tasks/{id}/result-links | url: HTTP(S) до 2000 символов | 201 TaskResultLinkDto | Команда |
+| DELETE /result-links/{id} | — | 204 | Команда |
 | POST /tasks/{id}/comments | body: string (1..4000) | 201 CommentDto | Команда; Could |
 | GET /projects/{id}/readiness | — | 200: counts, items, needsReview | Команда или преподаватель |
 | GET /projects/{id}/export.csv | — | 200 text/csv UTF-8 | Чтение проекта; Could |
@@ -46,7 +48,7 @@
 
 ## DTO и примеры
 
-CourseDto: `{id, title}`. TeamDto: `{id, courseId, name}`. TeamMemberDto: `{teamId, userId, role}`. ProjectDto: `{id, assignmentId, teamId, reviewedRevision, version}`. RequirementDto: `{id, projectId, code, text, taskIds}`. TaskDto: `{id, projectId, title, description, assigneeId, dueAt, parentId, status, version, requirementIds, evidence}`. EvidenceDto: `{id, taskId, authorId, url, createdAt}`. CommentDto: `{id, taskId, authorId, body, createdAt}`.
+CourseDto: `{id, title}`. TeamDto: `{id, courseId, name}`. TeamMemberDto: `{teamId, userId, role}`. ProjectDto: `{id, assignmentId, teamId, reviewedRevision, version}`. RequirementDto: `{id, projectId, code, text, taskIds}`. TaskDto: `{id, projectId, title, description, assigneeId, dueAt, parentId, status, version, requirementIds, resultLinks}`. TaskResultLinkDto: `{id, taskId, authorId, url, createdAt}`. CommentDto: `{id, taskId, authorId, body, createdAt}`.
 
 AssignmentChoiceDto: `{moodleAssignmentId, title, dueAt}`. AssignmentDto: `{id, courseId, title, description, dueAt, sourceUrl, revision, lastSyncedAt}`. ProjectSummaryDto: `{project, teamName, assignmentTitle, counts, needsReview}`. ConnectionPublicDto: `{id, baseUrl, issuer, clientId, deploymentId, jwksUrl, authUrl, status}`. Внутренние связи работают по UUID. Код «T-17» используется как подпись в интерфейсе. Коды `todo`, `doing` и `done` ссылаются на справочник TaskStatus.
 
@@ -59,7 +61,7 @@ PATCH `/api/v1/tasks/70000000-0000-4000-8000-000000000017`:
 Ответ 200:
 
 ```json
-{"id":"70000000-0000-4000-8000-000000000017","projectId":"60000000-0000-4000-8000-000000000001","title":"Описать API","description":"Основные методы","assigneeId":null,"dueAt":null,"parentId":null,"status":"done","version":4,"requirementIds":[],"evidence":[]}
+{"id":"70000000-0000-4000-8000-000000000017","projectId":"60000000-0000-4000-8000-000000000001","title":"Описать API","description":"Основные методы","assigneeId":null,"dueAt":null,"parentId":null,"status":"done","version":4,"requirementIds":[],"resultLinks":[]}
 ```
 
 Завершение задачи без ссылки разрешено; сводка отдельно покажет отсутствие подтверждения. Некорректный статус, пустое название и ссылка с javascript: возвращают 422. Сервер только хранит ссылку и не загружает её содержимое. HTML из Moodle очищается разрешённым sanitization-слоем либо выводится как текст; пользовательский текст экранируется.
@@ -67,7 +69,7 @@ PATCH `/api/v1/tasks/70000000-0000-4000-8000-000000000017`:
 GET readiness возвращает:
 
 ```json
-{"counts":{"noTasks":1,"inProgress":1,"missingEvidence":1,"ready":1},"needsReview":false,"items":[{"requirementId":"80000000-0000-4000-8000-000000000001","state":"noTasks","taskIds":[]},{"requirementId":"80000000-0000-4000-8000-000000000002","state":"inProgress","taskIds":["70000000-0000-4000-8000-000000000017"]},{"requirementId":"80000000-0000-4000-8000-000000000003","state":"missingEvidence","taskIds":["70000000-0000-4000-8000-000000000018"]},{"requirementId":"80000000-0000-4000-8000-000000000004","state":"ready","taskIds":["70000000-0000-4000-8000-000000000019"]}]}
+{"counts":{"noTasks":1,"inProgress":1,"missingResultLinks":1,"ready":1},"needsReview":false,"items":[{"requirementId":"80000000-0000-4000-8000-000000000001","state":"noTasks","taskIds":[]},{"requirementId":"80000000-0000-4000-8000-000000000002","state":"inProgress","taskIds":["70000000-0000-4000-8000-000000000017"]},{"requirementId":"80000000-0000-4000-8000-000000000003","state":"missingResultLinks","taskIds":["70000000-0000-4000-8000-000000000018"]},{"requirementId":"80000000-0000-4000-8000-000000000004","state":"ready","taskIds":["70000000-0000-4000-8000-000000000019"]}]}
 ```
 
 Это отдельный демонстрационный ответ, не продолжение предыдущего PATCH. Сводка возвращается по всему проекту, без пагинации счётчиков; items при больших данных следует вынести в отдельный пагинируемый endpoint до production.

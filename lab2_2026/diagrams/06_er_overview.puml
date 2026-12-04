@@ -11,11 +11,13 @@ hide circle
 skinparam linetype ortho
 entity Course {
  {field} id : uuid PK
+ {field} moodle_course_id : bigint
  {field} title : varchar(200)
 }
 entity Assignment {
  {field} id : uuid PK
  {field} course_id : uuid FK
+ {field} moodle_assignment_id : bigint
  {field} title : varchar(200)
  {field} due_at : timestamptz NULL
  {field} revision : integer
@@ -58,7 +60,7 @@ entity RequirementTask {
  {field} requirement_id : uuid PK FK
  {field} task_id : uuid PK FK
 }
-entity Evidence {
+entity TaskResultLink {
  {field} id : uuid PK
  {field} task_id : uuid FK
  {field} url : text
@@ -73,5 +75,5 @@ User |o--o{ Task : assignee
 TaskStatus ||--o{ Task
 Requirement ||--o{ RequirementTask
 Task ||--o{ RequirementTask
-Task ||--o{ Evidence
+Task ||--o{ TaskResultLink
 @enduml

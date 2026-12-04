@@ -39,9 +39,9 @@ const requirements = [
   { id: 'R-04', title: 'Описать резервное копирование' }
 ];
 const tasks = [
-  { id: 'T-17', title: 'Описать API', status: 'doing', assignee: 'Михаил', evidence: '', boardNote: 'до 27.10' },
-  { id: 'T-12', title: 'ER-диаграмма', status: 'done', assignee: 'Никита', evidence: 'https://example.edu/demo/er', boardNote: 'ссылка есть' },
-  { id: 'T-21', title: 'Макеты экранов', status: 'done', assignee: 'Михаил', evidence: '', boardNote: 'нет ссылки' }
+  { id: 'T-17', title: 'Описать API', status: 'doing', assignee: 'Михаил', resultUrl: '', boardNote: 'до 27.10' },
+  { id: 'T-12', title: 'ER-диаграмма', status: 'done', assignee: 'Никита', resultUrl: 'https://example.edu/demo/er', boardNote: 'ссылка есть' },
+  { id: 'T-21', title: 'Макеты экранов', status: 'done', assignee: 'Михаил', resultUrl: '', boardNote: 'нет ссылки' }
 ];
 const taskLinks = new Map([
   ['T-17', ['R-02']],
@@ -52,14 +52,14 @@ const taskStatuses = [['todo', 'К работе'], ['doing', 'В работе'],
 const readinessStates = {
   noTasks: { label: 'Без задач', color: '' },
   inProgress: { label: 'В работе', color: 'blue' },
-  missingEvidence: { label: 'Нет подтверждений', color: 'orange' },
+  missingResultLinks: { label: 'Нет подтверждений', color: 'orange' },
   ready: { label: 'Готово к проверке', color: 'green' }
 };
 
 function readinessState(linkedTasks) {
   if (!linkedTasks.length) return 'noTasks';
   if (linkedTasks.some(task => task.status !== 'done')) return 'inProgress';
-  if (linkedTasks.some(task => !task.evidence)) return 'missingEvidence';
+  if (linkedTasks.some(task => !task.resultUrl)) return 'missingResultLinks';
   return 'ready';
 }
 
@@ -75,7 +75,7 @@ function requirementViews() {
 }
 
 function readinessCounts(entries) {
-  const counts = { noTasks: 0, inProgress: 0, missingEvidence: 0, ready: 0 };
+  const counts = { noTasks: 0, inProgress: 0, missingResultLinks: 0, ready: 0 };
   for (const entry of entries) counts[entry.state]++;
   return counts;
 }
@@ -243,8 +243,8 @@ function taskDialog(id) {
     </div>
     <div class="field"><label for="task-date">Срок задачи</label>
       <input id="task-date" type="date" value="2026-10-27" ${disabled}></div>
-    <div class="field"><label for="evidence">Ссылка на результат</label>
-      <input id="evidence" type="url" placeholder="https://…" value="${task?.evidence || ''}" ${disabled}></div>
+    <div class="field"><label for="result-url">Ссылка на результат</label>
+      <input id="result-url" type="url" placeholder="https://…" value="${task?.resultUrl || ''}" ${disabled}></div>
     ${linkFields}
     <div class="actions">
       ${writable()
